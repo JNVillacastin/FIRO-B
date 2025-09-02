@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIRO-B Assessment</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f5f7f9;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        h1, h2, h3 {
+            color: #2c3e50;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #3498db;
+        }
+        .instructions {
+            background-color: #e8f4fc;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        .question {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .question-number {
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        @media (max-width: 600px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+        }
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .option-label:hover {
+            background: #e9ecef;
+        }
+        input[type="radio"] {
+            margin-right: 10px;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: block;
+            margin: 30px auto;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .page {
+            display: none;
+        }
+        .active {
+            display: block;
+        }
+        .results {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .score-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        .score-table th, .score-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+        .score-table th {
+            background-color: #3498db;
+            color: white;
+        }
+        .interpretation {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #e8f4fc;
+            border-radius: 8px;
+        }
+        .progress-bar {
+            height: 10px;
+            background-color: #ecf0f1;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        .progress {
+            height: 100%;
+            background-color: #3498db;
+            transition: width 0.3s;
+        }
+        .section-title {
+            margin-top: 30px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+        .general-scores {
+            display: flex;
+            justify-content: space-around;
+            margin: 25px 0;
+            flex-wrap: wrap;
+        }
+        .score-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            width: 30%;
+            min-width: 200px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin: 10px;
+            text-align: center;
+        }
+        .score-card h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        .score-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #3498db;
+        }
+        .chart-container {
+            width: 100%;
+            max-width: 600px;
+            margin: 30px auto;
+        }
+        @media (max-width: 768px) {
+            .score-card {
+                width: 100%;
+            }
+            .chart-container {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Fundamental Interpersonal Relations Orientation™ (FIRO®) - B</h1>
+        
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+        
+        <!-- Introduction Page -->
+        <div class="page active" id="intro-page">
+            <div class="instructions">
+                <h2>Instructions</h2>
+                <p>Answer the questions keeping in mind different situations not just in your workplace but also social and personal life.</p>
+                <p><strong>Please be as honest as you can.</strong></p>
+                <p>For questions 1-16 and 41-54, answer according to:</p>
+                <ul>
+                    <li>(1) USUALLY</li>
+                    <li>(2) OFTEN</li>
+                    <li>(3) SOMETIMES</li>
+                    <li>(4) OCCASIONALLY</li>
+                    <li>(5) RARELY</li>
+                    <li>(6) NEVER</li>
+                </ul>
+                <p>For questions 17-40, answer according to:</p>
+                <ul>
+                    <li>(1) MOST PEOPLE</li>
+                    <li>(2) MANY PEOPLE</li>
+                    <li>(3) SOME PEOPLE</li>
+                    <li>(4) FEW PEOPLE</li>
+                    <li>(5) ONE OR TWO PEOPLE</li>
+                    <li>(6) NOBODY</li>
+                </ul>
+            </div>
+            <button id="start-btn">Begin Assessment</button>
+        </div>
+        
+        <!-- Survey Pages -->
+        <form id="firo-form">
+            <!-- Page 1: Questions 1-16 -->
+            <div class="page" id="page1">
+                <h2>Section 1: Questions 1-16</h2>
+                <p>Please select the option that best applies to you:</p>
+                
+                <div id="questions1-16"></div>
+                
+                <button type="button" id="next-btn-1">Next</button>
+            </div>
+            
+            <!-- Page 2: Questions 17-40 -->
+            <div class="page" id="page2">
+                <h2>Section 2: Questions 17-40</h2>
+                <p>Please select the option that best applies to you:</p>
+                
+                <div id="questions17-40"></div>
+                
+                <button type="button" id="prev-btn-2">Previous</button>
+                <button type="button" id="next-btn-2">Next</button>
+            </div>
+            
+            <!-- Page 3: Questions 41-54 -->
+            <div class="page" id="page3">
+                <h2>Section 3: Questions 41-54</h2>
+                <p>Please select the option that best applies to you:</p>
+                
+                <div id="questions41-54"></div>
+                
+                <button type="button" id="prev-btn-3">Previous</button>
+                <button type="button" id="submit-btn">Submit Answers</button>
+            </div>
+        </form>
+        
+        <!-- Results Page -->
+        <div class="page" id="results-page">
+            <h2>Your FIRO-B Results</h2>
+            
+            <div class="general-scores">
+                <div class="score-card">
+                    <h3>Inclusion</h3>
+                    <div class="score-value" id="inclusion-score">0</div>
+                    <p>Your need for belonging and participation</p>
+                </div>
+                <div class="score-card">
+                    <h3>Control</h3>
+                    <div class="score-value" id="control-score">0</div>
+                    <p>Your need for influence and responsibility</p>
+                </div>
+                <div class="score-card">
+                    <h3>Affection</h3>
+                    <div class="score-value" id="affection-score">0</div>
+                    <p>Your need for closeness and warmth</p>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <canvas id="radar-chart"></canvas>
+            </div>
+            
+            <div class="results">
+                <h3>Detailed Scores</h3>
+                <table class="score-table">
+                    <tr>
+                        <th></th>
+                        <th>Inclusion (I)</th>
+                        <th>Control (C)</th>
+                        <th>Affection (A)</th>
+                    </tr>
+                    <tr>
+                        <td>Expressed (E)</td>
+                        <td id="ei-score">0</td>
+                        <td id="ec-score">0</td>
+                        <td id="ea-score">0</td>
+                    </tr>
+                    <tr>
+                        <td>Wanted (W)</td>
+                        <td id="wi-score">0</td>
+                        <td id="wc-score">0</td>
+                        <td id="wa-score">0</td>
+                    </tr>
+                </table>
+                
+                <h3>Interpretation</h3>
+                <div id="interpretation"></div>
+            </div>
+            
+            <button type="button" id="restart-btn">Take Again</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Questions data
+            const questions = [
+                // Questions 1-16 (Scale: 1-6)
+                { number: 1, text: "I try to be with people.", scale: "frequency" },
+                { number: 2, text: "I let other people decide what to do.", scale: "frequency" },
+                { number: 3, text: "I join social groups.", scale: "frequency" },
+                { number: 4, text: "I try to have close relationships with people.", scale: "frequency" },
+                { number: 5, text: "I tend to join social organizations when I have an opportunity.", scale: "frequency" },
+                { number: 6, text: "I let other people strongly influence my actions.", scale: "frequency" },
+                { number: 7, text: "I try to be included in informal social activities.", scale: "frequency" },
+                { number: 8, text: "I try to have close personal relationships with people.", scale: "frequency" },
+                { number: 9, text: "I try to include other people in my plans.", scale: "frequency" },
+                { number: 10, text: "I let other people control my actions.", scale: "frequency" },
+                { number: 11, text: "I try to have people around me.", scale: "frequency" },
+                { number: 12, text: "I try to get close and personal with people.", scale: "frequency" },
+                { number: 13, text: "When people are doing things together, I tend to join them.", scale: "frequency" },
+                { number: 14, text: "I am easily led by people.", scale: "frequency" },
+                { number: 15, text: "I try to avoid being alone.", scale: "frequency" },
+                { number: 16, text: "I try to participate in group activities.", scale: "frequency" },
+                
+                // Questions 17-40 (Scale: 1-6, different meaning)
+                { number: 17, text: "I try to be friendly to people.", scale: "people" },
+                { number: 18, text: "I let other people decide what I do.", scale: "people" },
+                { number: 19, text: "My personal relationships with people are cold and distant.", scale: "people" },
+                { number: 20, text: "I let other people take charge of things.", scale: "people" },
+                { number: 21, text: "I try to have close relationships with people.", scale: "people" },
+                { number: 22, text: "I let other people strongly influence my actions.", scale: "people" },
+                { number: 23, text: "I try to get close and personal with people.", scale: "people" },
+                { number: 24, text: "I let other people control my actions.", scale: "people" },
+                { number: 25, text: "I act cool and distant with people.", scale: "people" },
+                { number: 26, text: "I am easily led by people.", scale: "people" },
+                { number: 27, text: "I try to have close, personal relationship with people.", scale: "people" },
+                { number: 28, text: "I like people to invite me to things.", scale: "people" },
+                { number: 29, text: "I like people to act close and personal with me.", scale: "people" },
+                { number: 30, text: "I try to influence strongly the actions of other people.", scale: "people" },
+                { number: 31, text: "I like people to invite me to join in their activities.", scale: "people" },
+                { number: 32, text: "I like people to act close towards me.", scale: "people" },
+                { number: 33, text: "I try to take charge of things when I am with people.", scale: "people" },
+                { number: 34, text: "I like people to include me in their activities.", scale: "people" },
+                { number: 35, text: "I like people to act cool and distant towards me.", scale: "people" },
+                { number: 36, text: "I try to have other people do things the way I want them done.", scale: "people" },
+                { number: 37, text: "I like people to ask me to participate in their discussions.", scale: "people" },
+                { number: 38, text: "I like people to act friendly towards me.", scale: "people" },
+                { number: 39, text: "I like people to invite me to participate in their activities.", scale: "people" },
+                { number: 40, text: "I like people to act distant towards me.", scale: "people" },
+                
+                // Questions 41-54 (Scale: 1-6)
+                { number: 41, text: "I try to be the dominant person when I am with people.", scale: "frequency" },
+                { number: 42, text: "I like people to invite me to things.", scale: "frequency" },
+                { number: 43, text: "I like people to act close towards me.", scale: "frequency" },
+                { number: 44, text: "I try to have other people do things I want done.", scale: "frequency" },
+                { number: 45, text: "I like people to invite me to join in their activities.", scale: "frequency" },
+                { number: 46, text: "I like people to act cool and distant towards me.", scale: "frequency" },
+                { number: 47, text: "I try to influence strongly other people's action.", scale: "frequency" },
+                { number: 48, text: "I like people to include me in their activities.", scale: "frequency" },
+                { number: 49, text: "I like people to act close and personal with me.", scale: "frequency" },
+                { number: 50, text: "I try to take charge of things when I am with people.", scale: "frequency" },
+                { number: 51, text: "I like people to invite me to participate in their activities.", scale: "frequency" },
+                { number: 52, text: "I like people to act distant towards me.", scale: "frequency" },
+                { number: 53, text: "I try to have other people do things the way I want them done.", scale: "frequency" },
+                { number: 54, text: "I take charge of things when I am with people.", scale: "frequency" }
+            ];
+
+            // Scoring rules based on the scoring sheet
+            const scoringRules = {
+                "E-I": [
+                    { question: 1, scores: [1, 2, 3] },
+                    { question: 3, scores: [1, 2, 3, 4] },
+                    { question: 5, scores: [1, 2, 3, 4] },
+                    { question: 7, scores: [1, 2, 3] },
+                    { question: 9, scores: [1, 2] },
+                    { question: 11, scores: [1, 2] },
+                    { question: 13, scores: [1, 2] },
+                    { question: 15, scores: [1] },
+                    { question: 16, scores: [1] }
+                ],
+                "W-C": [
+                    { question: 2, scores: [1, 2, 3, 4] },
+                    { question: 6, scores: [1, 2, 3, 4] },
+                    { question: 10, scores: [1, 2, 3] },
+                    { question: 14, scores: [1, 2, 3] },
+                    { question: 18, scores: [1, 2, 3] },
+                    { question: 20, scores: [1, 2, 3] },
+                    { question: 22, scores: [1, 2, 3, 4] },
+                    { question: 24, scores: [1, 2, 3] },
+                    { question: 26, scores: [1, 2, 3] }
+                ],
+                "E-A": [
+                    { question: 4, scores: [1, 2] },
+                    { question: 8, scores: [1, 2] },
+                    { question: 12, scores: [1] },
+                    { question: 17, scores: [1, 2] },
+                    { question: 19, scores: [4, 5, 6] }, // Reverse scored
+                    { question: 21, scores: [1, 2] },
+                    { question: 23, scores: [1, 2] },
+                    { question: 25, scores: [4, 5, 6] }, // Reverse scored
+                    { question: 27, scores: [1, 2] }
+                ],
+                "W-I": [
+                    { question: 28, scores: [1, 2] },
+                    { question: 31, scores: [1, 2] },
+                    { question: 34, scores: [1, 2] },
+                    { question: 37, scores: [1] },
+                    { question: 39, scores: [1] },
+                    { question: 42, scores: [1, 2] },
+                    { question: 45, scores: [1, 2] },
+                    { question: 48, scores: [1, 2] },
+                    { question: 51, scores: [1, 2] }
+                ],
+                "W-A": [
+                    { question: 29, scores: [1, 2] },
+                    { question: 32, scores: [1, 2] },
+                    { question: 35, scores: [5, 6] }, // Reverse scored
+                    { question: 38, scores: [1, 2] },
+                    { question: 40, scores: [5, 6] }, // Reverse scored
+                    { question: 43, scores: [1] },
+                    { question: 46, scores: [5, 6] }, // Reverse scored
+                    { question: 49, scores: [1, 2] },
+                    { question: 52, scores: [5, 6] }  // Reverse scored
+                ],
+                "E-C": [
+                    { question: 30, scores: [1, 2, 3] },
+                    { question: 33, scores: [1, 2, 3] },
+                    { question: 36, scores: [1, 2] },
+                    { question: 41, scores: [1, 2, 3, 4] },
+                    { question: 44, scores: [1, 2, 3] },
+                    { question: 47, scores: [1, 2, 3] },
+                    { question: 50, scores: [1, 2] },
+                    { question: 53, scores: [1, 2] },
+                    { question: 54, scores: [1, 2] }
+                ]
+            };
+
+            // DOM elements
+            const progressBar = document.getElementById('progress');
+            const introPage = document.getElementById('intro-page');
+            const page1 = document.getElementById('page1');
+            const page2 = document.getElementById('page2');
+            const page3 = document.getElementById('page3');
+            const resultsPage = document.getElementById('results-page');
+            const questions1to16 = document.getElementById('questions1-16');
+            const questions17to40 = document.getElementById('questions17-40');
+            const questions41to54 = document.getElementById('questions41-54');
+            const startBtn = document.getElementById('start-btn');
+            const nextBtn1 = document.getElementById('next-btn-1');
+            const nextBtn2 = document.getElementById('next-btn-2');
+            const prevBtn2 = document.getElementById('prev-btn-2');
+            const prevBtn3 = document.getElementById('prev-btn-3');
+            const submitBtn = document.getElementById('submit-btn');
+            const restartBtn = document.getElementById('restart-btn');
+            const firoForm = document.getElementById('firo-form');
+            let radarChart = null;
+
+            // Generate question elements
+            function generateQuestions(start, end, container) {
+                for (let i = start; i <= end; i++) {
+                    const question = questions[i-1];
+                    const questionDiv = document.createElement('div');
+                    questionDiv.className = 'question';
+                    
+                    const questionText = document.createElement('p');
+                    questionText.innerHTML = `<span class="question-number">${question.number}.</span> ${question.text}`;
+                    questionDiv.appendChild(questionText);
+                    
+                    const optionsDiv = document.createElement('div');
+                    optionsDiv.className = 'options';
+                    
+                    const maxOption = 6;
+                    for (let j = 1; j <= maxOption; j++) {
+                        const optionLabel = document.createElement('label');
+                        optionLabel.className = 'option-label';
+                        
+                        const optionInput = document.createElement('input');
+                        optionInput.type = 'radio';
+                        optionInput.name = `q${question.number}`;
+                        optionInput.value = j;
+                        optionInput.required = true;
+                        
+                        const optionText = document.createTextNode(getOptionText(j, question.scale));
+                        
+                        optionLabel.appendChild(optionInput);
+                        optionLabel.appendChild(optionText);
+                        optionsDiv.appendChild(optionLabel);
+                    }
+                    
+                    questionDiv.appendChild(optionsDiv);
+                    container.appendChild(questionDiv);
+                }
+            }
+
+            // Get option text based on scale type
+            function getOptionText(value, scale) {
+                if (scale === 'frequency') {
+                    switch(value) {
+                        case 1: return 'USUALLY';
+                        case 2: return 'OFTEN';
+                        case 3: return 'SOMETIMES';
+                        case 4: return 'OCCASIONALLY';
+                        case 5: return 'RARELY';
+                        case 6: return 'NEVER';
+                    }
+                } else if (scale === 'people') {
+                    switch(value) {
+                        case 1: return 'MOST PEOPLE';
+                        case 2: return 'MANY PEOPLE';
+                        case 3: return 'SOME PEOPLE';
+                        case 4: return 'FEW PEOPLE';
+                        case 5: return 'ONE OR TWO PEOPLE';
+                        case 6: return 'NOBODY';
+                    }
+                }
+                return '';
+            }
+
+            // Initialize questions
+            generateQuestions(1, 16, questions1to16);
+            generateQuestions(17, 40, questions17to40);
+            generateQuestions(41, 54, questions41to54);
+
+            // Navigation functions
+            function showPage(page) {
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                page.classList.add('active');
+                
+                // Update progress bar
+                let progress = 0;
+                if (page === introPage) progress = 0;
+                else if (page === page1) progress = 20;
+                else if (page === page2) progress = 50;
+                else if (page === page3) progress = 80;
+                else if (page === resultsPage) progress = 100;
+                
+                progressBar.style.width = `${progress}%`;
+            }
+
+            // Event listeners for navigation
+            startBtn.addEventListener('click', () => showPage(page1));
+            nextBtn1.addEventListener('click', () => {
+                // Validate all questions on page 1
+                const allAnswered = validatePage(page1);
+                if (allAnswered) showPage(page2);
+            });
+            nextBtn2.addEventListener('click', () => {
+                // Validate all questions on page 2
+                const allAnswered = validatePage(page2);
+                if (allAnswered) showPage(page3);
+            });
+            prevBtn2.addEventListener('click', () => showPage(page1));
+            prevBtn3.addEventListener('click', () => showPage(page2));
+            
+            submitBtn.addEventListener('click', () => {
+                // Validate all questions on page 3
+                const allAnswered = validatePage(page3);
+                if (allAnswered) {
+                    calculateScores();
+                    showPage(resultsPage);
+                }
+            });
+            
+            restartBtn.addEventListener('click', () => {
+                firoForm.reset();
+                if (radarChart) {
+                    radarChart.destroy();
+                }
+                showPage(introPage);
+            });
+
+            // Validate that all questions on a page are answered
+            function validatePage(page) {
+                const radioGroups = new Set();
+                const radioInputs = page.querySelectorAll('input[type="radio"]');
+                
+                radioInputs.forEach(input => {
+                    radioGroups.add(input.name);
+                });
+                
+                let allAnswered = true;
+                radioGroups.forEach(groupName => {
+                    const checked = page.querySelector(`input[name="${groupName}"]:checked`);
+                    if (!checked) {
+                        allAnswered = false;
+                        // Highlight unanswered question
+                        const questionDiv = page.querySelector(`input[name="${groupName}"]`).closest('.question');
+                        questionDiv.style.backgroundColor = '#ffe6e6';
+                        
+                        // Remove highlight after a delay
+                        setTimeout(() => {
+                            questionDiv.style.backgroundColor = '';
+                        }, 2000);
+                    }
+                });
+                
+                if (!allAnswered) {
+                    alert('Please answer all questions before proceeding.');
+                }
+                
+                return allAnswered;
+            }
+
+            // Calculate scores based on responses
+            function calculateScores() {
+                // Initialize scores
+                const scores = {
+                    "E-I": 0, "W-C": 0, "E-A": 0, 
+                    "W-I": 0, "W-A": 0, "E-C": 0
+                };
+                
+                // Calculate scores for each category
+                for (const category in scoringRules) {
+                    scoringRules[category].forEach(rule => {
+                        const answer = parseInt(document.querySelector(`input[name="q${rule.question}"]:checked`).value);
+                        if (rule.scores.includes(answer)) {
+                            scores[category]++;
+                        }
+                    });
+                }
+                
+                // Update the results table
+                document.getElementById('ei-score').textContent = scores["E-I"];
+                document.getElementById('wc-score').textContent = scores["W-C"];
+                document.getElementById('ea-score').textContent = scores["E-A"];
+                document.getElementById('wi-score').textContent = scores["W-I"];
+                document.getElementById('wa-score').textContent = scores["W-A"];
+                document.getElementById('ec-score').textContent = scores["E-C"];
+                
+                // Calculate and display general scores
+                const inclusionScore = scores["E-I"] + scores["W-I"];
+                const controlScore = scores["E-C"] + scores["W-C"];
+                const affectionScore = scores["E-A"] + scores["W-A"];
+                
+                document.getElementById('inclusion-score').textContent = inclusionScore;
+                document.getElementById('control-score').textContent = controlScore;
+                document.getElementById('affection-score').textContent = affectionScore;
+                
+                // Create radar chart
+                createRadarChart(scores);
+                
+                // Generate interpretation
+                generateInterpretation(scores, inclusionScore, controlScore, affectionScore);
+            }
+
+            // Create radar chart for results visualization
+            function createRadarChart(scores) {
+                const ctx = document.getElementById('radar-chart').getContext('2d');
+                
+                // Destroy previous chart if it exists
+                if (radarChart) {
+                    radarChart.destroy();
+                }
+                
+                // Create new chart
+                radarChart = new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Inclusion', 'Control', 'Affection'],
+                        datasets: [
+                            {
+                                label: 'Expressed',
+                                data: [scores["E-I"], scores["E-C"], scores["E-A"]],
+                                backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                                borderColor: 'rgba(52, 152, 219, 1)',
+                                pointBackgroundColor: 'rgba(52, 152, 219, 1)',
+                                pointBorderColor: '#fff',
+                                pointHoverBackgroundColor: '#fff',
+                                pointHoverBorderColor: 'rgba(52, 152, 219, 1)'
+                            },
+                            {
+                                label: 'Wanted',
+                                data: [scores["W-I"], scores["W-C"], scores["W-A"]],
+                                backgroundColor: 'rgba(231, 76, 60, 0.2)',
+                                borderColor: 'rgba(231, 76, 60, 1)',
+                                pointBackgroundColor: 'rgba(231, 76, 60, 1)',
+                                pointBorderColor: '#fff',
+                                pointHoverBackgroundColor: '#fff',
+                                pointHoverBorderColor: 'rgba(231, 76, 60, 1)'
+                            }
+                        ]
+                    },
+                    options: {
+                        elements: {
+                            line: {
+                                tension: 0.1
+                            }
+                        },
+                        scales: {
+                            r: {
+                                angleLines: {
+                                    display: true
+                                },
+                                suggestedMin: 0,
+                                suggestedMax: 9,
+                                ticks: {
+                                    stepSize: 3
+                                }
+                            }
+                        },
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'FIRO-B Expressed vs. Wanted Needs',
+                                font: {
+                                    size: 16
+                                }
+                            },
+                            legend: {
+                                position: 'top',
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Generate interpretation based on scores
+            function generateInterpretation(scores, inclusionScore, controlScore, affectionScore) {
+                const interpretationDiv = document.getElementById('interpretation');
+                interpretationDiv.innerHTML = '';
+                
+                // General scores interpretation
+                let generalText = `<h4>General Interpersonal Needs</h4>`;
+                
+                // Inclusion interpretation
+                generalText += `<p><strong>Inclusion (Score: ${inclusionScore}/18):</strong> `;
+                if (inclusionScore >= 14) {
+                    generalText += "You have a very high need for belonging, social interaction, and participation in groups.";
+                } else if (inclusionScore >= 10) {
+                    generalText += "You have a moderate need for social interaction and group participation.";
+                } else {
+                    generalText += "You have a lower need for social interaction and are comfortable with solitude.";
+                }
+                
+                // Control interpretation
+                generalText += `<br><strong>Control (Score: ${controlScore}/18):</strong> `;
+                if (controlScore >= 14) {
+                    generalText += "You have a very high need for influence, responsibility, and leadership.";
+                } else if (controlScore >= 10) {
+                    generalText += "You have a moderate need for control and influence in situations.";
+                } else {
+                    generalText += "You have a lower need for control and are comfortable following others' lead.";
+                }
+                
+                // Affection interpretation
+                generalText += `<br><strong>Affection (Score: ${affectionScore}/18):</strong> `;
+                if (affectionScore >= 14) {
+                    generalText += "You have a very high need for closeness, warmth, and personal relationships.";
+                } else if (affectionScore >= 10) {
+                    generalText += "You have a moderate need for personal closeness and warmth in relationships.";
+                } else {
+                    generalText += "You have a lower need for personal closeness and prefer more distance in relationships.";
+                }
+                generalText += "</p>";
+                
+                // Inclusion interpretation
+                const inclusionExpressed = scores["E-I"];
+                const inclusionWanted = scores["W-I"];
+                
+                let inclusionText = `<h4>Inclusion</h4>`;
+                inclusionText += `<p><strong>Expressed Inclusion (EI): ${inclusionExpressed}</strong> - `;
+                if (inclusionExpressed >= 7) {
+                    inclusionText += "You actively seek to include others in activities and make efforts to belong to groups.";
+                } else if (inclusionExpressed >= 4) {
+                    inclusionText += "You moderately include others in your activities and have an average need to belong to groups.";
+                } else {
+                    inclusionText += "You tend to be more reserved about including others and have a lower need for group belonging.";
+                }
+                
+                inclusionText += `<br><strong>Wanted Inclusion (WI): ${inclusionWanted}</strong> - `;
+                if (inclusionWanted >= 7) {
+                    inclusionText += "You have a strong desire to be included by others in their activities and groups.";
+                } else if (inclusionWanted >= 4) {
+                    inclusionText += "You have a moderate desire to be included by others in activities.";
+                } else {
+                    inclusionText += "You have a lower need to be included by others and are comfortable with independence.";
+                }
+                inclusionText += "</p>";
+                
+                // Control interpretation
+                const controlExpressed = scores["E-C"];
+                const controlWanted = scores["W-C"];
+                
+                let controlText = `<h4>Control</h4>`;
+                controlText += `<p><strong>Expressed Control (EC): ${controlExpressed}</strong> - `;
+                if (controlExpressed >= 7) {
+                    controlText += "You tend to take charge, influence others, and make decisions in group situations.";
+                } else if (controlExpressed >= 4) {
+                    controlText += "You have a moderate tendency to take control and influence others when needed.";
+                } else {
+                    controlText += "You prefer to follow rather than lead and are comfortable with others making decisions.";
+                }
+                
+                controlText += `<br><strong>Wanted Control (WC): ${controlWanted}</strong> - `;
+                if (controlWanted >= 7) {
+                    controlText += "You have a strong desire for structure, clear expectations, and want others to take charge.";
+                } else if (controlWanted >= 4) {
+                    controlText += "You have a moderate need for structure and guidance from others.";
+                } else {
+                    controlText += "You prefer autonomy and are comfortable with ambiguity and lack of structure.";
+                }
+                controlText += "</p>";
+                
+                // Affection interpretation
+                const affectionExpressed = scores["E-A"];
+                const affectionWanted = scores["W-A"];
+                
+                let affectionText = `<h4>Affection</h4>`;
+                affectionText += `<p><strong>Expressed Affection (EA): ${affectionExpressed}</strong> - `;
+                if (affectionExpressed >= 7) {
+                    affectionText += "You actively express warmth, closeness, and personal feelings toward others.";
+                } else if (affectionExpressed >= 4) {
+                    affectionText += "You moderately express warmth and personal feelings in relationships.";
+                } else {
+                    affectionText += "You tend to be more reserved in expressing warmth and personal feelings.";
+                }
+                
+                affectionText += `<br><strong>Wanted Affection (WA): ${affectionWanted}</strong> - `;
+                if (affectionWanted >= 7) {
+                    affectionText += "You have a strong desire for close, warm, personal relationships with others.";
+                } else if (affectionWanted >= 4) {
+                    affectionText += "You have a moderate need for closeness and warmth in relationships.";
+                } else {
+                    affectionText += "You prefer to maintain more distance in relationships and have a lower need for personal warmth.";
+                }
+                affectionText += "</p>";
+                
+                interpretationDiv.innerHTML = generalText + inclusionText + controlText + affectionText;
+                
+                // Add overall interpretation
+                const totalExpressed = inclusionExpressed + controlExpressed + affectionExpressed;
+                const totalWanted = inclusionWanted + controlWanted + affectionWanted;
+                
+                let overallText = `<h4>Overall Interpersonal Needs</h4>`;
+                overallText += `<p>Your total expressed needs score is ${totalExpressed} and your total wanted needs score is ${totalWanted}. `;
+                
+                if (totalExpressed > 15) {
+                    overallText += "You have a high level of actively expressed interpersonal needs. ";
+                } else if (totalExpressed > 10) {
+                    overallText += "You have a moderate level of expressed interpersonal needs. ";
+                } else {
+                    overallText += "You have a lower level of expressed interpersonal needs. ";
+                }
+                
+                if (totalWanted > 15) {
+                    overallText += "You have strong desires for interpersonal connections from others.";
+                } else if (totalWanted > 10) {
+                    overallText += "You have moderate desires for interpersonal connections from others.";
+                } else {
+                    overallText += "You have fewer desires for interpersonal connections from others.";
+                }
+                
+                overallText += "</p>";
+                
+                interpretationDiv.innerHTML += overallText;
+            }
+        });
+    </script>
+</body>
+</html>
